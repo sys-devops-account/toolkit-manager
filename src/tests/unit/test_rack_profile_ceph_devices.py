@@ -4,11 +4,11 @@
 import copy
 import importlib.util
 import pathlib
-import re
 
-import jinja2
 import pytest
 import yaml
+
+from ansible_render import render
 
 _ROOT = pathlib.Path(__file__).resolve().parents[3]
 _spec = importlib.util.spec_from_file_location("rack_profile_parser", _ROOT / "filter_plugins" / "rack_profile_parser.py")
@@ -26,9 +26,7 @@ def device_map(*devices):
 
 
 def rook_device_names(devices):
-    env = jinja2.Environment(trim_blocks=True, undefined=jinja2.StrictUndefined)
-    env.filters["regex_replace"] = lambda value, pattern, replacement="": re.sub(pattern, replacement, value)
-    template = env.from_string((_ROOT / "roles" / "rook_ceph_storage" / "templates" / "ceph-cluster.yaml.j2").read_text())
+    template = (_ROOT / "roles" / "rook_ceph_storage" / "templates" / "ceph-cluster.yaml.j2").read_text()
     values = {
         "rook_ceph_operator_namespace": "rook-ceph", "rook_ceph_image": "ceph", "_rook_storage_node_count": 3,
         "rook_ceph_dashboard_enabled": False, "rook_ceph_devices": {"master1": devices},
@@ -37,7 +35,8 @@ def rook_device_names(devices):
         **{f"rook_ceph_{d}_{k}": "1Gi" for d in ("mon", "mgr", "osd") for k in ("memory_limit", "memory_request")},
         "rook_ceph_osd_cpu_request": "1",
     }
-    nodes = yaml.safe_load(template.render(**values))["spec"]["storage"]["nodes"]
+    manifest = render(template, values, escape_backslashes=False)
+    nodes = yaml.safe_load(manifest)["spec"]["storage"]["nodes"]
     return [d["name"] for d in nodes[0]["devices"]]
 
 

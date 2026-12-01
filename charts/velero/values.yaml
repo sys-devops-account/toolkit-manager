@@ -48,8 +48,11 @@ velero:
 
   initContainers:
     - name: velero-plugin-for-aws
-      image: velero/velero-plugin-for-aws:v1.12.1
+      image: velero/velero-plugin-for-aws:v1.14.5
       imagePullPolicy: IfNotPresent
+      securityContext:
+        runAsNonRoot: true
+        readOnlyRootFilesystem: true
       volumeMounts:
         - mountPath: /target
           name: plugins
@@ -68,7 +71,7 @@ velero:
         bucket: velero
         default: true
         config:
-          region:
+          region: us-east-1 # Required by the AWS SDK even for SeaweedFS.
           s3ForcePathStyle: "true"
           s3Url: http://seaweedfs-s3.velero.svc:8333
     volumeSnapshotLocation: []

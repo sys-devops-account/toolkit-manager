@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Run: python3 -m pytest src/tests/unit
 import copy
-import re
 
-import jinja2
 import yaml
 
+from ansible_render import render
 from plugin_loader import EXAMPLE_PROFILE as EXAMPLE, ROOT as _ROOT, load_plugin
 
 _mod = load_plugin("rack_profile_parser")
@@ -19,9 +18,7 @@ def errors(change):
 
 
 def ceph_network(**variables):
-    env = jinja2.Environment(trim_blocks=True, undefined=jinja2.StrictUndefined)
-    env.filters["regex_replace"] = lambda value, pattern, replacement="": re.sub(pattern, replacement, value)
-    template = env.from_string((_ROOT / "roles" / "rook_ceph_storage" / "templates" / "ceph-cluster.yaml.j2").read_text())
+    template = (_ROOT / "roles" / "rook_ceph_storage" / "templates" / "ceph-cluster.yaml.j2").read_text()
     values = {
         "rook_ceph_operator_namespace": "rook-ceph", "rook_ceph_image": "ceph", "_rook_storage_node_count": 3,
         "rook_ceph_dashboard_enabled": False, "rook_ceph_devices": {"n1": ["/dev/nvme1n1"]},
@@ -29,7 +26,8 @@ def ceph_network(**variables):
         **{f"rook_ceph_{d}_{k}": "1Gi" for d in ("mon", "mgr", "osd") for k in ("memory_limit", "memory_request")},
         "rook_ceph_osd_cpu_request": "1", **variables,
     }
-    return yaml.safe_load(template.render(**values))["spec"].get("network")
+    manifest = render(template, values, escape_backslashes=False)
+    return yaml.safe_load(manifest)["spec"].get("network")
 
 
 def test_example_profile_is_valid():

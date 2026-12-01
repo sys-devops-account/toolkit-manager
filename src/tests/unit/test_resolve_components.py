@@ -7,6 +7,8 @@ import pathlib
 import pytest
 import yaml
 
+from ansible_render import render
+
 _ROOT = pathlib.Path(__file__).resolve().parents[3]
 _PLUGIN = _ROOT / "filter_plugins" / "resolve_components.py"
 _spec = importlib.util.spec_from_file_location("resolve_components", _PLUGIN)
@@ -126,13 +128,6 @@ def _component(name):
     return next(c for c in _REGISTRY["components"] if c["name"] == name)
 
 
-def _jinja():
-    import jinja2
-    env = jinja2.Environment()
-    env.filters["bool"] = lambda v: str(v).lower() in ("1", "true", "yes", "on")
-    return env
-
-
 def test_intel_gpu_plugin_is_a_platform_component_after_nfd_and_nri_cpu_balloons():
     assert _component("intel_gpu_plugin")["layer"] == "platform"
     assert _component("intel_gpu_plugin")["depends_on"] == ["node_feature_discovery"]
@@ -152,8 +147,7 @@ def test_intel_gpu_plugin_runs_in_the_platform_layer_but_not_the_inference_layer
     ({"cluster_distribution": "kubernetes"}, True),
 ])
 def test_intel_gpu_plugin_enable_rule(variables, enabled):
-    rendered = _jinja().from_string(_component("intel_gpu_plugin")["enabled"]).render(**variables)
-    assert (rendered == "True") is enabled
+    assert render(_component("intel_gpu_plugin")["enabled"], variables) is enabled
 
 
 _BYO = {"existing_kubernetes": "/path/kubeconfig"}
@@ -165,15 +159,14 @@ def _yaml(rel):
 
 def _headlamp_installs(variables):
     """Render resolve.yaml as Ansible would: role defaults and vars under the user's vars, registry gate pre-rendered."""
-    env = _jinja()
     task = _yaml("roles/headlamp/tasks/resolve.yaml")[0]
     defaults = _yaml("roles/headlamp/defaults/main.yaml")
     role_vars = {k: defaults[k] for k in ("headlamp_auth_mode", "headlamp_byo_apiserver_trusted")} | variables
     mode = _yaml("roles/headlamp/vars/main.yaml")["__headlamp_apiserver_mode"]
-    role_vars["__headlamp_apiserver_mode"] = env.from_string(mode).render(**role_vars)
-    gate = env.from_string(_component("headlamp")["enabled"]).render(**variables)
+    role_vars["__headlamp_apiserver_mode"] = render(mode, role_vars)
+    gate = render(_component("headlamp")["enabled"], variables)
     expr = task["ansible.builtin.set_fact"]["headlamp_installs"]
-    return env.from_string(expr).render(components=[{"name": "headlamp", "enabled": gate}], **role_vars).strip()
+    return render(expr, dict(role_vars, components=[{"name": "headlamp", "enabled": gate}]))
 
 
 @pytest.mark.parametrize("variables, installed", [
@@ -187,9 +180,9 @@ def _headlamp_installs(variables):
 ])
 def test_headlamp_installs_drives_the_role_skip_and_the_landing_path(variables, installed):
     fact = _headlamp_installs(variables)
-    assert (fact == "True") is installed
+    assert fact is installed
     landing = _yaml("roles/gateway/defaults/main.yaml")["gateway_landing_path"]
-    assert _jinja().from_string(landing).render(headlamp_installs=fact) == ("/headlamp/" if installed else "")
+    assert render(landing, {"headlamp_installs": fact}) == ("/headlamp/" if installed else "")
 
 
 def test_preflight_resolves_headlamp_through_the_role():

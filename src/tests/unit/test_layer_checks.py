@@ -10,6 +10,8 @@ import textwrap
 import pytest
 import yaml
 
+from ansible_render import render
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "filter_plugins"))
 
 from layer_checks import (  # noqa: E402
@@ -84,25 +86,15 @@ def test_classify_run(rec, release, expected):
 
 
 def test_installer_layers_never_look_up_a_version_file(tmp_path):
-    from ansible.plugins.filter.core import FilterModule as CoreFilters
-    from jinja2 import Environment
-
-    (tmp_path / "version.yaml").write_text("solution_version: 3.1.0\n")
+    version_file = tmp_path / "version.yaml"
+    version_file.write_text("solution_version: 3.1.0\n")
     task = next(t for t in _task_file("roles/layer_checks/tasks/run.yaml")
                 if t["name"] == "layer_checks | Classify and check the install")
     resolve = next(t for t in task["block"] if t["name"].endswith("Resolve each planned layer's release version"))
-    env = Environment()
-    env.filters.update(CoreFilters().filters())
-    env.tests["file"] = os.path.isfile
-    template = env.from_string(resolve["vars"]["_version_data"].strip())
-
-    def render(layer):
-        return template.render(item=layer, upgrade_installer_layers=["infrastructure", "platform"],
-                               _version_file=str(tmp_path / "version.yaml"),
-                               lookup=lambda _plugin, path: open(path).read())
-
-    assert render("platform") == "{}"
-    assert render("erag") == "{'solution_version': '3.1.0'}"
+    template = resolve["vars"]["_version_data"]
+    ctx = {"upgrade_installer_layers": ["infrastructure", "platform"], "_version_file": str(version_file)}
+    assert render(template, dict(ctx, item="platform")) == {}
+    assert render(template, dict(ctx, item="erag")) == {"solution_version": "3.1.0"}
 
 
 def test_classify_run_does_not_crash_on_an_unparseable_target_version():
@@ -174,42 +166,26 @@ def test_record_write_runs_for_deleting_with_no_prior_record():
     ("data-consistency", None, "data-consistency"),
     ("data-consistency", "vllm", "data-consistency"),
     (None, "vllm", "component-failed"),
-    (None, None, "None"),
+    (None, None, None),
 ])
 def test_halted_write_keeps_the_reason_the_caller_gives(given, component, expected):
     # The resume refusal after a data-consistency halt reads this reason.
-    from jinja2 import Environment
-
-    path = os.path.join(os.path.dirname(__file__), "..", "..", "..",
-                        "roles", "layer_checks", "tasks", "record.yaml")
-    with open(path) as f:
-        tasks = yaml.safe_load(f)
+    tasks = _task_file("roles/layer_checks/tasks/record.yaml")
     task_vars = next(t for t in tasks if t["name"].endswith("Write the {{ upgrade_record_layer }} record"))["vars"]
-    env = Environment()
     ctx = {k: v for k, v in (("upgrade_record_halt_reason", given), ("_running_component", component)) if v}
-    ctx["_halt_reason_default"] = env.from_string(task_vars["_halt_reason_default"]).render(**ctx)
-    if ctx["_halt_reason_default"] == "None":
-        ctx["_halt_reason_default"] = None
+    ctx["_halt_reason_default"] = render(task_vars["_halt_reason_default"], ctx)
     template = task_vars["_changes"]["halted"]["haltReason"]
-    assert env.from_string(template).render(**ctx) == expected
+    assert render(template, ctx) == expected
 
 
 def test_supports_upgrade_is_coerced_once_for_gate_and_record():
     # A templated declaration renders as the string "False"; it must not gate.
-    from ansible.plugins.filter.core import FilterModule as CoreFilters
-    from ansible.plugins.filter.mathstuff import FilterModule as MathFilters
-    from jinja2 import Environment
-
     tasks = _task_file("roles/layer_checks/tasks/run.yaml")
     task = next(t for t in tasks if t["name"].endswith("Note which layers declare supports.upgrade"))
-    env = Environment()
-    env.filters.update(CoreFilters().filters(), **MathFilters().filters())
     layers = [{"name": "platform", "supports": {"upgrade": "False"}},
               {"name": "erag", "supports": {"upgrade": "True"}},
               {"name": "inference"}]
-    rendered = env.from_string(task["ansible.builtin.set_fact"]["_layer_supports_upgrade"].strip()).render(
-        layers=layers)
-    supports = yaml.safe_load(rendered.replace("'", '"'))
+    supports = render(task["ansible.builtin.set_fact"]["_layer_supports_upgrade"], {"layers": layers})
     assert supports == {"platform": False, "erag": True, "inference": False}
     blocking = [dict(DOWNGRADE, layer=name) for name in supports]
     assert upgrade_gate(blocking, supports)["refused"] == ["erag/version-change"]
@@ -217,18 +193,13 @@ def test_supports_upgrade_is_coerced_once_for_gate_and_record():
 
 @pytest.mark.parametrize("planned, refuses", [(["platform", "erag"], True), (["platform"], False)])
 def test_probe_warning_names_the_refusal_only_with_a_gating_layer_planned(planned, refuses):
-    from ansible.plugins.filter.core import FilterModule as CoreFilters
-    from ansible.plugins.filter.mathstuff import FilterModule as MathFilters
-    from jinja2 import Environment
-
     task = next(t for t in _task_file("roles/layer_checks/tasks/run.yaml")
                 if t["name"].endswith("did not answer"))
-    env = Environment()
-    env.filters.update(CoreFilters().filters(), **MathFilters().filters())
-    msg = env.from_string(task["ansible.builtin.debug"]["msg"]).render(
-        kubernetes_kubeconfig="/k", _record_probe={"msg": "timeout"},
-        _active_components=[{"name": n, "layer": n} for n in planned],
-        _layer_supports_upgrade={"platform": False, "erag": True})
+    msg = render(task["ansible.builtin.debug"]["msg"], {
+        "kubernetes_kubeconfig": "/k", "_record_probe": {"msg": "timeout"},
+        "_active_components": [{"name": n, "layer": n} for n in planned],
+        "_layer_supports_upgrade": {"platform": False, "erag": True},
+    })
     assert ("still refuses this run" in msg) == refuses
 
 
@@ -285,11 +256,11 @@ def _tasks(tasks):
 
 @pytest.mark.parametrize("action, step", [("install", "save"), ("teardown", "delete")])
 def test_a_failed_tracked_configuration_step_is_named(action, step):
-    jinja2 = pytest.importorskip("jinja2")
     stop = next(t for t in _tasks(_task_file("playbooks/includes/run_layer.yaml"))
                 if t.get("name") == "Stop after the {{ layer }} failure")
-    rendered = jinja2.Template(stop["vars"]["_failed_step"].strip()).render(
-        _running_component="", component_action=action, _layer_tracking_save=True)
+    rendered = render(stop["vars"]["_failed_step"], {
+        "_running_component": "", "component_action": action, "_layer_tracking_save": True,
+    })
     assert rendered == "its tracked configuration " + step
 
 
