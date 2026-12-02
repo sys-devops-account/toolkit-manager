@@ -85,13 +85,13 @@ def test_classify_run(rec, release, expected):
 
 def test_installer_layers_never_look_up_a_version_file(tmp_path):
     from ansible.plugins.filter.core import FilterModule as CoreFilters
-    from jinja2 import Environment
+    from jinja2 import Environment, select_autoescape
 
     (tmp_path / "version.yaml").write_text("solution_version: 3.1.0\n")
     task = next(t for t in _task_file("roles/layer_checks/tasks/run.yaml")
                 if t["name"] == "layer_checks | Classify and check the install")
     resolve = next(t for t in task["block"] if t["name"].endswith("Resolve each planned layer's release version"))
-    env = Environment()
+    env = Environment(autoescape=select_autoescape(default_for_string=False, default=False))
     env.filters.update(CoreFilters().filters())
     env.tests["file"] = os.path.isfile
     template = env.from_string(resolve["vars"]["_version_data"].strip())
@@ -178,14 +178,14 @@ def test_record_write_runs_for_deleting_with_no_prior_record():
 ])
 def test_halted_write_keeps_the_reason_the_caller_gives(given, component, expected):
     # The resume refusal after a data-consistency halt reads this reason.
-    from jinja2 import Environment
+    from jinja2 import Environment, select_autoescape
 
     path = os.path.join(os.path.dirname(__file__), "..", "..", "..",
                         "roles", "layer_checks", "tasks", "record.yaml")
     with open(path) as f:
         tasks = yaml.safe_load(f)
     task_vars = next(t for t in tasks if t["name"].endswith("Write the {{ upgrade_record_layer }} record"))["vars"]
-    env = Environment()
+    env = Environment(autoescape=select_autoescape(default_for_string=False, default=False))
     ctx = {k: v for k, v in (("upgrade_record_halt_reason", given), ("_running_component", component)) if v}
     ctx["_halt_reason_default"] = env.from_string(task_vars["_halt_reason_default"]).render(**ctx)
     if ctx["_halt_reason_default"] == "None":
@@ -198,11 +198,11 @@ def test_supports_upgrade_is_coerced_once_for_gate_and_record():
     # A templated declaration renders as the string "False"; it must not gate.
     from ansible.plugins.filter.core import FilterModule as CoreFilters
     from ansible.plugins.filter.mathstuff import FilterModule as MathFilters
-    from jinja2 import Environment
+    from jinja2 import Environment, select_autoescape
 
     tasks = _task_file("roles/layer_checks/tasks/run.yaml")
     task = next(t for t in tasks if t["name"].endswith("Note which layers declare supports.upgrade"))
-    env = Environment()
+    env = Environment(autoescape=select_autoescape(default_for_string=False, default=False))
     env.filters.update(CoreFilters().filters(), **MathFilters().filters())
     layers = [{"name": "platform", "supports": {"upgrade": "False"}},
               {"name": "erag", "supports": {"upgrade": "True"}},
@@ -219,11 +219,11 @@ def test_supports_upgrade_is_coerced_once_for_gate_and_record():
 def test_probe_warning_names_the_refusal_only_with_a_gating_layer_planned(planned, refuses):
     from ansible.plugins.filter.core import FilterModule as CoreFilters
     from ansible.plugins.filter.mathstuff import FilterModule as MathFilters
-    from jinja2 import Environment
+    from jinja2 import Environment, select_autoescape
 
     task = next(t for t in _task_file("roles/layer_checks/tasks/run.yaml")
                 if t["name"].endswith("did not answer"))
-    env = Environment()
+    env = Environment(autoescape=select_autoescape(default_for_string=False, default=False))
     env.filters.update(CoreFilters().filters(), **MathFilters().filters())
     msg = env.from_string(task["ansible.builtin.debug"]["msg"]).render(
         kubernetes_kubeconfig="/k", _record_probe={"msg": "timeout"},

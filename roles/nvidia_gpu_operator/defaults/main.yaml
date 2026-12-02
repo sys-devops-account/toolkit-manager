@@ -13,7 +13,10 @@
 
 # --- NVIDIA GPU Operator ---
 nvidia_gpu_operator_namespace: "gpu-operator"
-nvidia_gpu_operator_version: "v25.3.0"
+nvidia_gpu_operator_version: "v26.7.3"
+# k8s-driver-manager (driver, vGPU and VFIO managers): newer than the chart's
+# v0.12.1 default, for CVE fixes. Never below v0.6.4 (the chart's floor).
+nvidia_gpu_operator_driver_manager_version: "v0.13.0"
 nvidia_gpu_operator_helm_repo: "https://helm.ngc.nvidia.com/nvidia"
 nvidia_gpu_operator_helm_repo_name: "nvidia"
 nvidia_gpu_operator_chart: "nvidia/gpu-operator"

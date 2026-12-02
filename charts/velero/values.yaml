@@ -6,6 +6,10 @@ veleroSecretKey: ""
 
 seaweedfs:
   enabled: true
+  # Keep the pre-4.x object names (seaweedfs-s3, seaweedfs-filer-0, ...): newer
+  # charts prefix them with the release name, and Velero's BSL URL, NO_PROXY and
+  # the role's filer pod name all use the unprefixed names.
+  fullnameOverride: "seaweedfs"
   global:
     # needs to be distinct for Velero's instance of SeaweedFS to avoid resource naming conflicts
     serviceAccountName: "velero-seaweedfs"
@@ -44,11 +48,15 @@ seaweedfs:
     enabled: false
 
 velero:
+  # Velero server patch release newer than the chart's appVersion (CVE fixes).
+  image:
+    repository: docker.io/velero/velero
+    tag: v1.18.5
   resources: {}
 
   initContainers:
     - name: velero-plugin-for-aws
-      image: velero/velero-plugin-for-aws:v1.12.1
+      image: velero/velero-plugin-for-aws:v1.14.5
       imagePullPolicy: IfNotPresent
       volumeMounts:
         - mountPath: /target

@@ -10,7 +10,20 @@ runtimeClasses:
   enabled: true
   createDefault: false
 
+# The role sets up the containerd devmapper snapshotter Firecracker needs
+# (tasks/node_preflight.yaml); kata-deploy sets up no snapshotter (nydus/erofs).
+snapshotter:
+  setup: []
+
 shims:
   disableAll: true
+  # Chart 4.x carries only the generic shims; fc comes from its
+  # try-kata-fc.values.yaml profile, copied here.
+  fc:
+    supportedArches:
+      - amd64
+    allowedHypervisorAnnotations: []
+    containerd:
+      snapshotter: "devmapper"
 
 nodeSelector: {}

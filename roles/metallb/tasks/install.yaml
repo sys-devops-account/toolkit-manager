@@ -291,6 +291,14 @@
             values:
               controller:
                 affinity: "{{ _platform_affinity | default({}) }}"
+              # L2 mode only (IPAddressPool + L2Advertisement; fabric BGP is
+              # Calico's): no FRR backend. Chart 0.16 defaults to the frr-k8s
+              # backend, which would add the frr-k8s DaemonSet and FRR images.
+              frrk8s:
+                enabled: false
+              speaker:
+                frr:
+                  enabled: false
           register: helm_install_result
           until: helm_install_result is succeeded
           retries: "{{ helm_retries }}"

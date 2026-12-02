@@ -13,7 +13,7 @@ envoy_gateway_releases:
     gateway_api: "1.4.1"
     envoy_proxy: "docker.io/envoyproxy/envoy:distroless-v1.37.11@sha256:3045dea2805bd3a53b3fd0752ac29ba5015b6bc5d90347f92a363e0b2db7c773"
   latest:
-    version: "1.9.3"
+    version: "1.9.4"
     gateway_api: "1.6.1"
     envoy_proxy: "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994"
 envoy_gateway_upgrade: false

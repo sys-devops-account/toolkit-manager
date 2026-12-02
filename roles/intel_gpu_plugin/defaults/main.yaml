@@ -9,10 +9,10 @@
 # Pod Security label (the plugin needs hostPath volumes). The name is fixed in the
 # vendored manifest, not a variable.
 
-intel_gpu_plugin_version: "0.37.1"
+intel_gpu_plugin_version: "0.37.3"
 intel_gpu_plugin_manifest: "intel-gpu-plugin-v{{ intel_gpu_plugin_version }}.yaml"   # in files/
 # The amd64 digest of the tag above; replace both together when bumping the version.
-intel_gpu_plugin_image_digest: "sha256:004641b2547d58f1eadce58473fa160ad71377de1eb588cf1f82832387bf3e33"
+intel_gpu_plugin_image_digest: "sha256:020e26fc01a9f22431af8e51b97506767a32f7e50599057546611d8399a0b28b"
 intel_gpu_plugin_image: "intel/intel-gpu-plugin:{{ intel_gpu_plugin_version }}@{{ intel_gpu_plugin_image_digest }}"
 
 # NFD labels of an Intel GPU (vendor 8086): PCI class 0300 (VGA, e.g. Arc Pro B70) or

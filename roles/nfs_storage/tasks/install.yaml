@@ -356,6 +356,8 @@
         wait: "{{ helm_wait }}"
         timeout: "{{ nfs_wait_timeout }}"
         values:
+          # Kubernetes CSI sidecars newer than the chart's defaults (CVE fixes).
+          image: "{{ nfs_csi_sidecar_images }}"
           controller:
             useTarCommandInSnapshot: "{{ nfs_csi_use_tar_in_snapshot | bool }}"
             tolerations:

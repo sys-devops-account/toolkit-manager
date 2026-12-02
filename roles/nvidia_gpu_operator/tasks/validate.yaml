@@ -167,8 +167,14 @@
             restartPolicy: Never
             containers:
               - name: smi
-                image: nvidia/cuda:12.4.0-base-ubuntu22.04
+                image: nvidia/cuda:13.5.0-base-ubuntu24.04
                 command: ["nvidia-smi"]
+                # Only nvidia-smi (from the host driver) runs here, no CUDA code:
+                # skip the image's cuda>=13.5 driver requirement so the check
+                # also works on nodes with an older pre-installed driver.
+                env:
+                  - name: NVIDIA_DISABLE_REQUIRE
+                    value: "true"
                 resources:
                   limits:
                     nvidia.com/gpu: "1"

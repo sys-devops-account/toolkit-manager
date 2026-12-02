@@ -66,6 +66,9 @@
         timeout: "{{ helm_timeout }}"
         values:
           replicas: "{{ metrics_server_replicas | int }}"
+          # Patch release newer than the chart's appVersion (CVE fixes).
+          image:
+            tag: "{{ metrics_server_image_tag }}"
           affinity: "{{ _platform_affinity | default({}) }}"
           # Appended to the chart's defaultArgs.
           args: "{{ ['--kubelet-insecure-tls'] if metrics_server_kubelet_insecure_tls | bool else [] }}"

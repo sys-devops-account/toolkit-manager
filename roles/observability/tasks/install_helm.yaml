@@ -196,6 +196,9 @@
             # right ownership on the volume, so the pre-chown is redundant.
             initChownData:
               enabled: false
+            # No `helm test` pod (docker.io/bats/bats): the role checks readiness itself.
+            testFramework:
+              enabled: false
             grafana.ini: "{{ _ini | combine(_obs_grafana_ini_sso if observability_grafana_sso | bool else {}, recursive=true) }}"
             # Client secret from its Secret, never in the Helm values.
             envValueFrom: >-
@@ -318,7 +321,8 @@
         wait: "{{ helm_wait }}"
         timeout: "{{ helm_timeout }}"
         values:
-          deploymentMode: SingleBinary
+          # "Monolithic" (single binary); the chart deprecated the "SingleBinary" alias.
+          deploymentMode: Monolithic
           loki:
             auth_enabled: false
             commonConfig:
@@ -368,14 +372,13 @@
             enabled: "{{ observability_loki_cache_enabled | bool }}"
           resultsCache:
             enabled: "{{ observability_loki_cache_enabled | bool }}"
-          # Disable bundled Grafana agent and canary — we use OTel Collector instead
-          monitoring:
-            selfMonitoring:
-              enabled: false
-              grafanaAgent:
-                installOperator: false
-            lokiCanary:
-              enabled: false
+          # Disable the canary (and the Helm test that needs it) — we use OTel
+          # Collector instead. lokiCanary is a top-level key of the chart; the
+          # chart dropped monitoring.selfMonitoring / the Grafana Agent operator.
+          lokiCanary:
+            enabled: false
+          test:
+            enabled: false
       register: helm_install_result
       until: helm_install_result is succeeded
       retries: "{{ helm_retries }}"

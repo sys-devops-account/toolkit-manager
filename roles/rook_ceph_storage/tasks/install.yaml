@@ -227,6 +227,29 @@
           csi:
             pluginTolerations:
               - operator: Exists
+            # Keep the Rook-managed CSI driver deployment that Rook 1.17 used,
+            # instead of the chart's default ceph-csi-operator subchart (a new
+            # controller and image, and a different home for CSI settings).
+            rookUseCsiOperator: false
+            # Kubernetes CSI sidecars newer than the chart's defaults (CVE fixes).
+            registrar:
+              repository: "{{ rook_ceph_csi_images.registrar.repository }}"
+              tag: "{{ rook_ceph_csi_images.registrar.tag }}"
+            provisioner:
+              repository: "{{ rook_ceph_csi_images.provisioner.repository }}"
+              tag: "{{ rook_ceph_csi_images.provisioner.tag }}"
+            snapshotter:
+              repository: "{{ rook_ceph_csi_images.snapshotter.repository }}"
+              tag: "{{ rook_ceph_csi_images.snapshotter.tag }}"
+            attacher:
+              repository: "{{ rook_ceph_csi_images.attacher.repository }}"
+              tag: "{{ rook_ceph_csi_images.attacher.tag }}"
+            resizer:
+              repository: "{{ rook_ceph_csi_images.resizer.repository }}"
+              tag: "{{ rook_ceph_csi_images.resizer.tag }}"
+            csiAddons:
+              repository: "{{ rook_ceph_csi_images.csiAddons.repository }}"
+              tag: "{{ rook_ceph_csi_images.csiAddons.tag }}"
       register: helm_install_result
       until: helm_install_result is succeeded
       retries: "{{ helm_retries }}"

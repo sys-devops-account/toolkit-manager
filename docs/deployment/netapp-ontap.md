@@ -169,7 +169,7 @@ or deleted by this installer. Everything below must exist before you run it.
 
 | Prerequisite | Why |
 |---|---|
-| ONTAP 9.16.1P4 or newer (recommended) | The pairing the pinned Trident 25.10 chart is qualified against, and the floor for the ONTAP S3 presigned-URL behaviour Intel® Chatbot Toolkit relies on. ONTAP 9.11 is the floor for the REST-based backend the role configures (`ontap_use_rest: true`). |
+| ONTAP 9.16.1P4 or newer (recommended) | The pairing Trident 25.10 was qualified against (the role now pins Trident 26.10), and the floor for the ONTAP S3 presigned-URL behaviour Intel® Chatbot Toolkit relies on. ONTAP 9.11 is the floor for the REST-based backend the role configures (`ontap_use_rest: true`). |
 | A licensed ONTAP system, with the NFS protocol and FlexClone entitled | Trident is Apache-2.0 and needs no license of its own, but every capability it drives is an ONTAP feature. |
 | An SVM with NFS enabled | Trident's `ontap-nas` driver provisions FlexVols and exports them over NFS. |
 | A management LIF reachable on TCP 443 (`ontap_mgmt_port`) from **every** cluster node | The Trident controller can be scheduled on any node. Preflight probes this from each node and fails with the full node-by-port matrix. |
@@ -265,7 +265,7 @@ wrong in a running deployment it tells you where it came from.
 | Derived value | How |
 |---|---|
 | The CSI backend selection | Resolved from `storage_backend` |
-| Trident operator version, namespace, StorageClass name, backend name | Pinned role defaults (chart `100.2510.0`, namespace `trident`, class `netapp-trident`, backend `ontap-nas`) |
+| Trident operator version, namespace, StorageClass name, backend name | Pinned role defaults (chart `100.2610.2`, namespace `trident`, class `netapp-trident`, backend `ontap-nas`) |
 | The ONTAP aggregate | Never specified; ONTAP picks it |
 | Access mode for the shared model cache | `ReadWriteMany` on every backend except `local-path` |
 | StorageClass for the model store | Empty, meaning "use the cluster default", which this backend asserts is exactly one, and exactly its own, at install time |

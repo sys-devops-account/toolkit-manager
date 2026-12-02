@@ -6,7 +6,7 @@
 # =============================================================================
 
 kata_runtime: "kata-fc"  # kata-fc | kata-qemu | both
-kata_version: "3.32.0"   # kata-deploy chart version
+kata_version: "4.4.0"    # kata-deploy chart version
 
 kata_namespace: "kube-system"
 kata_release_name: "kata-deploy"

@@ -216,7 +216,7 @@ components:
     teardown_tasks: grafana_route_remove.yaml
     enabled: "{{ observability_enabled | default(true) | bool }}"
     # kube-prometheus-stack's CRDs come from its `crds` subchart, which the Helm release
-    # does not keep (only the top-level chart's crds/ can be read back). Its 85.3.3 set:
+    # does not keep (only the top-level chart's crds/ can be read back). Its 94.4.0 set (unchanged since 85.3.3):
     ownership_declared:
       - {kind: CustomResourceDefinition, name: alertmanagerconfigs.monitoring.coreos.com}
       - {kind: CustomResourceDefinition, name: alertmanagers.monitoring.coreos.com}

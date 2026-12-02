@@ -1,4 +1,4 @@
-# Vendored from intel/intel-device-plugins-for-kubernetes v0.37.1
+# Vendored from intel/intel-device-plugins-for-kubernetes v0.37.3
 # (deployments/gpu_plugin/base/intel-gpu-plugin.yaml, Apache-2.0), so installs do
 # not fetch from GitHub. Differences from upstream:
 #   - its own namespace, intel-gpu-plugin, created here with the privileged Pod Security
@@ -6,6 +6,9 @@
 #   - the image is pinned by digest (the role overrides it from intel_gpu_plugin_image)
 #   - a pod-level seccompProfile
 #   - the NetworkPolicy at the end: the plugin talks to the kubelet over a unix socket only
+#   - the v0.37.1 host mounts (/dev/dri, /sys/class/drm, no -prefix) instead of
+#     upstream v0.37.3's whole-/dev mount under -prefix=/host: the plugin needs
+#     only the DRM nodes, and a hostPath of all of /dev is a needless exposure
 # The role also sets the tolerations and the Intel-GPU node affinity.
 # The plugin runs as root with hostPath volumes: it must write its socket into the
 # kubelet's device-plugin directory, and it serves no port, so it has no probes.
@@ -57,7 +60,7 @@ spec:
             valueFrom:
               fieldRef:
                 fieldPath: status.hostIP
-        image: intel/intel-gpu-plugin:0.37.1@sha256:004641b2547d58f1eadce58473fa160ad71377de1eb588cf1f82832387bf3e33
+        image: intel/intel-gpu-plugin:0.37.3@sha256:020e26fc01a9f22431af8e51b97506767a32f7e50599057546611d8399a0b28b
         imagePullPolicy: IfNotPresent
         securityContext:
           seLinuxOptions:
