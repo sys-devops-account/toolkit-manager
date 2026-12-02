@@ -20,7 +20,7 @@ nfs_path: "/data/nfs"
 nfs_csi_namespace: "csi-driver-nfs"
 nfs_csi_chart_repo: "https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts"
 nfs_csi_chart_repo_name: "csi-driver-nfs"
-nfs_csi_chart_version: "v4.13.4"
+nfs_csi_chart_version: "v4.13.6"
 
 # The name the nfs-subdir-external-provisioner used, kept when the CSI driver took
 # its place. Layers above the platform name it as a literal rather than reading it

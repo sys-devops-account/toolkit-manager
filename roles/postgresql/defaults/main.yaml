@@ -8,7 +8,7 @@
 # =============================================================================
 
 # CNPG Operator
-cnpg_version: "0.25.0"
+cnpg_version: "0.29.2"
 cnpg_namespace: "cnpg-system"
 cnpg_helm_repo: "https://cloudnative-pg.github.io/charts"
 

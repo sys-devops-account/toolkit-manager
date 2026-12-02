@@ -291,6 +291,13 @@
             values:
               controller:
                 affinity: "{{ _platform_affinity | default({}) }}"
+              frrk8s:
+                enabled: false
+              speaker:
+                frr:
+                  enabled: "{{ metallb_frr_enabled | bool }}"
+                  image:
+                    tag: "10.4.5"
           register: helm_install_result
           until: helm_install_result is succeeded
           retries: "{{ helm_retries }}"

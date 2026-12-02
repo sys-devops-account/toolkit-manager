@@ -6,6 +6,8 @@ veleroSecretKey: ""
 
 seaweedfs:
   enabled: true
+  image:
+    tag: "4.56"
   global:
     # needs to be distinct for Velero's instance of SeaweedFS to avoid resource naming conflicts
     serviceAccountName: "velero-seaweedfs"
@@ -45,10 +47,12 @@ seaweedfs:
 
 velero:
   resources: {}
+  image:
+    tag: v1.18.5
 
   initContainers:
     - name: velero-plugin-for-aws
-      image: velero/velero-plugin-for-aws:v1.12.1
+      image: velero/velero-plugin-for-aws:v1.14.5
       imagePullPolicy: IfNotPresent
       volumeMounts:
         - mountPath: /target

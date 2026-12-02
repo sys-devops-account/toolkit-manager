@@ -477,7 +477,7 @@ The networking defaults Toolkit Manager applies already keep network overhead sm
 
 ### BGP Mode (Advanced)
 
-The installer configures MetalLB in **Layer 2 mode only** (one `L2Advertisement`); it does not set up BGP peering. Layer 2 mode needs no router configuration, and one node receives all traffic for the gateway IP at a time. If your network needs BGP (several nodes announcing the same IP to a router), that is MetalLB configuration you add and maintain yourself; the installer neither creates nor tests it.
+The installer configures MetalLB in **Layer 2 mode only** (one `L2Advertisement`); it does not set up BGP peering. Layer 2 mode needs no router configuration, and one node receives all traffic for the gateway IP at a time. If you manage MetalLB BGP yourself and need FRR, set `metallb_frr_enabled: true` before installing the chart.
 
 ---
 

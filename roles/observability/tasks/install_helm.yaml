@@ -320,6 +320,8 @@
         values:
           deploymentMode: SingleBinary
           loki:
+            image:
+              tag: "{{ observability_loki_image_tag }}"
             auth_enabled: false
             commonConfig:
               replication_factor: 1
@@ -357,6 +359,10 @@
           # In SingleBinary mode services talk directly to the loki service, no gateway needed.
           gateway:
             enabled: false
+            image:
+              registry: ghcr.io
+              repository: nginx/nginx-unprivileged
+              tag: "1.30.8-alpine"
           # Disable all microservice replicas — we're in monolithic mode
           read:
             replicas: 0
@@ -368,6 +374,12 @@
             enabled: "{{ observability_loki_cache_enabled | bool }}"
           resultsCache:
             enabled: "{{ observability_loki_cache_enabled | bool }}"
+          memcached:
+            image:
+              tag: "1.6.45-alpine"
+          memcachedExporter:
+            image:
+              tag: "v0.16.0"
           # Disable bundled Grafana agent and canary — we use OTel Collector instead
           monitoring:
             selfMonitoring:
@@ -425,6 +437,7 @@
         timeout: "{{ helm_timeout }}"
         values:
           tempo:
+            tag: "{{ observability_tempo_image_tag }}"
             reportingEnabled: false
             receivers:
               otlp:

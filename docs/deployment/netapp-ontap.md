@@ -265,7 +265,7 @@ wrong in a running deployment it tells you where it came from.
 | Derived value | How |
 |---|---|
 | The CSI backend selection | Resolved from `storage_backend` |
-| Trident operator version, namespace, StorageClass name, backend name | Pinned role defaults (chart `100.2510.0`, namespace `trident`, class `netapp-trident`, backend `ontap-nas`) |
+| Trident operator version, namespace, StorageClass name, backend name | Pinned role defaults (chart `100.2610.2`, namespace `trident`, class `netapp-trident`, backend `ontap-nas`) |
 | The ONTAP aggregate | Never specified; ONTAP picks it |
 | Access mode for the shared model cache | `ReadWriteMany` on every backend except `local-path` |
 | StorageClass for the model store | Empty, meaning "use the cluster default", which this backend asserts is exactly one, and exactly its own, at install time |

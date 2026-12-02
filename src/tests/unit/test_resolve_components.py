@@ -128,7 +128,7 @@ def _component(name):
 
 def _jinja():
     import jinja2
-    env = jinja2.Environment()
+    env = jinja2.Environment(autoescape=True)
     env.filters["bool"] = lambda v: str(v).lower() in ("1", "true", "yes", "on")
     return env
 

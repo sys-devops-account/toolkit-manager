@@ -5,8 +5,8 @@ nothing of its own beyond the values that wire them together:
 
 | Dependency | Version | Role |
 |---|---|---|
-| `velero` | 12.1.0 (appVersion 1.18.1) | The Velero server, its plugins and its CRDs |
-| `seaweedfs` | 4.0.407 | The in-cluster object store, deployed only when `seaweedfs.enabled` |
+| `velero` | 12.2.5 (Velero image v1.18.5, AWS plugin v1.14.5) | The Velero server, its plugins and its CRDs |
+| `seaweedfs` | 4.0.407 (SeaweedFS image 4.56) | The in-cluster object store, deployed only when `seaweedfs.enabled` |
 
 The chart is not installed directly. `roles/velero` renders its values, resolves
 the store's credentials and applies the CRDs, and the installer drives it:
