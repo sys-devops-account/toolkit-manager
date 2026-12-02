@@ -291,6 +291,15 @@
             values:
               controller:
                 affinity: "{{ _platform_affinity | default({}) }}"
+              # Only L2 advertisement is configured (templates/ip-address-pool.yaml.j2),
+              # which the speaker serves natively. Leave out both BGP backends (the
+              # deprecated FRR sidecar and the frr-k8s subchart, the 0.16 default):
+              # they add privileged FRR containers that L2 mode never uses.
+              speaker:
+                frr:
+                  enabled: false
+              frrk8s:
+                enabled: false
           register: helm_install_result
           until: helm_install_result is succeeded
           retries: "{{ helm_retries }}"

@@ -13,7 +13,13 @@
 
 # --- NVIDIA GPU Operator ---
 nvidia_gpu_operator_namespace: "gpu-operator"
-nvidia_gpu_operator_version: "v25.3.0"
+nvidia_gpu_operator_version: "v26.7.3"
+# k8s-driver-manager used by the driver, vGPU manager and VFIO manager. The chart
+# default (v0.12.1) is built with an older Go toolchain; v0.13.0 carries the fixes.
+nvidia_gpu_operator_driver_manager_version: "v0.13.0"
+# nvidia-smi smoke test image (validate.yaml). Needs a driver that supports its
+# CUDA version (13.x: R580+; the v26.7 chart's default driver is 595).
+nvidia_gpu_operator_validate_image: "nvidia/cuda:13.5.0-base-ubuntu24.04"
 nvidia_gpu_operator_helm_repo: "https://helm.ngc.nvidia.com/nvidia"
 nvidia_gpu_operator_helm_repo_name: "nvidia"
 nvidia_gpu_operator_chart: "nvidia/gpu-operator"

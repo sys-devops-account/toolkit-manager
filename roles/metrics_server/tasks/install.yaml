@@ -65,6 +65,8 @@
         wait: "{{ helm_wait }}"
         timeout: "{{ helm_timeout }}"
         values:
+          image:
+            tag: "{{ metrics_server_image_tag }}"
           replicas: "{{ metrics_server_replicas | int }}"
           affinity: "{{ _platform_affinity | default({}) }}"
           # Appended to the chart's defaultArgs.

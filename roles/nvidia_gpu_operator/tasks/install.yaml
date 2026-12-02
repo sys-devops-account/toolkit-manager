@@ -105,6 +105,15 @@
         values:
           driver:
             enabled: "{{ nvidia_gpu_operator_driver_enabled | bool }}"
+            manager:
+              version: "{{ nvidia_gpu_operator_driver_manager_version }}"
+          vgpuManager:
+            driverManager:
+              version: "{{ nvidia_gpu_operator_driver_manager_version }}"
+          vfioManager:
+            version: "{{ nvidia_gpu_operator_driver_manager_version }}"
+            driverManager:
+              version: "{{ nvidia_gpu_operator_driver_manager_version }}"
           toolkit:
             enabled: "{{ nvidia_gpu_operator_toolkit_enabled | bool }}"
           devicePlugin:

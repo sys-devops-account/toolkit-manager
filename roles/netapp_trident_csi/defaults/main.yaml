@@ -13,10 +13,10 @@
 # --- Trident operator (Helm) ---
 # The NetApp chart carries a "100." epoch in front of the Trident release, so
 # the full chart version is pinned here in one place rather than assembled from
-# a bare release number at install time. 100.2510.0 is Trident 25.10, the
-# release qualified against the ONTAP 9.16.1P4+ recommended in
-# configs/defaults/global_config.yaml.
-trident_chart_version: "100.2510.0"
+# a bare release number at install time. 100.2610.2 is Trident 26.10.2 (moved
+# from 25.10 for patched images); check it against the ONTAP 9.16.1P4+ recommended
+# in configs/defaults/global_config.yaml.
+trident_chart_version: "100.2610.2"
 trident_chart_repo_name: "netapp-trident"
 trident_chart_repo_url: "https://netapp.github.io/trident-helm-chart/"
 trident_namespace: "trident"

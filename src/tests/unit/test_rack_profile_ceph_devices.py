@@ -26,7 +26,11 @@ def device_map(*devices):
 
 
 def rook_device_names(devices):
-    env = jinja2.Environment(trim_blocks=True, undefined=jinja2.StrictUndefined)
+    env = jinja2.Environment(
+        trim_blocks=True,
+        undefined=jinja2.StrictUndefined,
+        autoescape=jinja2.select_autoescape(default_for_string=False, default=False),
+    )
     env.filters["regex_replace"] = lambda value, pattern, replacement="": re.sub(pattern, replacement, value)
     template = env.from_string((_ROOT / "roles" / "rook_ceph_storage" / "templates" / "ceph-cluster.yaml.j2").read_text())
     values = {

@@ -318,7 +318,8 @@
         wait: "{{ helm_wait }}"
         timeout: "{{ helm_timeout }}"
         values:
-          deploymentMode: SingleBinary
+          # Monolithic is the chart's name for the former SingleBinary mode.
+          deploymentMode: Monolithic
           loki:
             auth_enabled: false
             commonConfig:
@@ -376,6 +377,13 @@
                 installOperator: false
             lokiCanary:
               enabled: false
+          # The chart reads the canary toggle at the top level (monitoring.lokiCanary
+          # above is the legacy key), so without this the canary DaemonSet still runs.
+          lokiCanary:
+            enabled: false
+          # helm test pod (loki-helm-test:latest); not used by the installer.
+          test:
+            enabled: false
       register: helm_install_result
       until: helm_install_result is succeeded
       retries: "{{ helm_retries }}"

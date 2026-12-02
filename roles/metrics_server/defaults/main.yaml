@@ -8,7 +8,9 @@
 # Not the same as prometheus-adapter (custom.metrics.k8s.io); both can run.
 # Skipped when the cluster already serves metrics.k8s.io (most BYO clusters).
 
-metrics_server_version: "3.14.0"   # chart; app 0.9.0
+metrics_server_version: "3.14.0"   # chart; app 0.9.0 by default
+# Image tag override: 3.14.0 is the newest chart, and v0.9.1 is the patched 0.9 release.
+metrics_server_image_tag: "v0.9.1"
 metrics_server_namespace: "metrics-server"
 metrics_server_helm_repo: "https://kubernetes-sigs.github.io/metrics-server/"
 metrics_server_replicas: 1
